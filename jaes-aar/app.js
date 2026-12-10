@@ -10,7 +10,9 @@ const signed=a=>a>0?'+'+a+'°':a+'°';
 const nowPosition=()=>duration ? (offset+(running?ac.currentTime-clockStart:0)+duration)%duration : 0;
 const announce=message=>{$('status').textContent=message;};
 async function get(url) {
-  const r=await fetch('assets/'+url);
+  const base=location.hostname==='brianlahr.netlify.app'
+    ? 'https://brianlahr.github.io/my-portfolio/jaes-aar/assets/' : 'assets/';
+  const r=await fetch(base+url);
   if(!r.ok) throw Error(url+' ('+r.status+')');
   return r.arrayBuffer();
 }
