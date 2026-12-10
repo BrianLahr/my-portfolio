@@ -1,0 +1,49 @@
+name: JAES listening page
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['jaes-aar/**', '.github/workflows/jaes-listening.yml']
+permissions:
+  contents: read
+concurrency:
+  group: jaes-listening-pages
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg libmysofa1
+          python -m pip install numpy scipy netCDF4
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Build listening examples with the research inference code
+        run: |
+          mkdir -p public/jaes-aar
+          cp jaes-aar/index.html jaes-aar/style.css jaes-aar/stage.js jaes-aar/app.js public/jaes-aar/
+          python jaes-aar/tools/render.py --out public/jaes-aar/assets
+          test "$(find public/jaes-aar/assets -name '*.flac' | wc -l)" -eq 20
+          echo '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=jaes-aar/"><title>Tiresias Audio Lab</title><a href="jaes-aar/">Open the listening page</a>' > public/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+  deploy:
+    needs: render
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish listening page
+        id: publish
+        uses: actions/deploy-pages@v4
