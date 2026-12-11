@@ -47,7 +47,7 @@ function drawStage(canvas, pose) {
 
   // Range rings and 30-degree bearings.
   ctx.save();
-  ctx.strokeStyle = 'rgba(131,181,168,.28)';
+  ctx.strokeStyle = 'rgba(0,71,225,.14)';
   ctx.lineWidth = 1;
   for (const r of [.35, .70, 1]) {
     ctx.beginPath();
@@ -61,8 +61,8 @@ function drawStage(canvas, pose) {
     ctx.lineTo(x, y);
     ctx.stroke();
   }
-  ctx.fillStyle = 'rgba(186,209,201,.75)';
-  ctx.font = '10px monospace';
+  ctx.fillStyle = '#667085';
+  ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
   ctx.textAlign = 'center';
   ctx.fillText('90°', cx + R + 14, cy + 3);
   ctx.fillText('−90°', cx - R - 16, cy + 3);
@@ -79,16 +79,16 @@ function drawStage(canvas, pose) {
     shape.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
     ctx.closePath();
     const fill = ctx.createRadialGradient(cx, cy, R * .04, cx, cy, R);
-    fill.addColorStop(0, 'rgba(145,234,188,.02)');
-    fill.addColorStop(1, 'rgba(145,234,188,.18)');
+    fill.addColorStop(0, 'rgba(0,71,225,.02)');
+    fill.addColorStop(1, 'rgba(0,71,225,.13)');
     ctx.fillStyle = fill;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(156,232,192,.55)';
+    ctx.strokeStyle = 'rgba(0,71,225,.42)';
     ctx.lineWidth = 1.2;
     ctx.stroke();
     const [ex, ey] = point(pose.head, R);
     ctx.setLineDash([4, 5]);
-    ctx.strokeStyle = 'rgba(185,246,200,.72)';
+    ctx.strokeStyle = 'rgba(0,71,225,.55)';
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(ex, ey);
@@ -100,14 +100,14 @@ function drawStage(canvas, pose) {
     const r = R * .47, start = rad(pose.interferer - 90), delta = rad(wrap(pose.target - pose.interferer));
     ctx.beginPath();
     ctx.arc(cx, cy, r, start, start + delta, delta < 0);
-    ctx.strokeStyle = 'rgba(242,189,120,.50)';
+    ctx.strokeStyle = 'rgba(180,83,9,.55)';
     ctx.lineWidth = 1;
     ctx.setLineDash([2, 4]);
     ctx.stroke();
     ctx.setLineDash([]);
     const [mx, my] = point(pose.interferer + wrap(pose.target - pose.interferer) / 2, r + 13);
-    ctx.fillStyle = 'rgba(242,189,120,.90)';
-    ctx.font = '10px monospace';
+    ctx.fillStyle = '#b45309';
+    ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
     ctx.textAlign = 'center';
     ctx.fillText('Δ ' + separation.toFixed(0) + '°', mx, my + 3);
   }
