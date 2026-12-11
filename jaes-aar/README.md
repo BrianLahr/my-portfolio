@@ -12,7 +12,7 @@ The page is a prediction companion, not a listening test. Public examples use sy
 - **Oracle-only free placement.** Rotating the head and moving either source is enabled only for the oracle. The six trained networks are never evaluated at arbitrary head orientations.
 - **Exact attention width.** The gain law uses `g_j = 10^(G a_j/20)` with `a_j = exp(-α_j² / 2σ²)`. Through 120° the analytical width is `σ = 0.39982 Δ`; above 120° the page uses the exact wrapped-angle optimum from `sigma_experiment.py` (59.41° at 180°), not a hard-coded 0.4Δ.
 - **Click-free transitions.** Scene, model, pose, delay and seek changes crossfade the whole audio graph over 45 ms; A/B and gain changes ramp the wet gains. The old graph is stopped only after it has faded to silence. A fixed −2 dBFS safety limiter after the bus prevents hard clipping in extreme free placements; the fixed network scenes at 20 dB stay below its threshold. It does not equalize A/B.
-- **Delay figure.** The benefit-versus-delay chart is generated from João Colombari's `results/jaes-2026-12-10` run, `gain_sweep` stage: six EARS dyads, 60° separation, KEMAR HRIR, head on target, ideal separation, direct path present, `G = 20 dB`, MBSTOI with the clean target on the direct-path clock. The caption and the page's provenance block name the run (`383ae15`), config (`4884f9ea`) and commit (`4be6c28`). It is a model prediction, not a measured perceptual improvement.
+- **Selected research figures.** Four full-resolution figures are copied unchanged from João Colombari's `results/jaes-2026-12-10/paper_figures/` at commit `4be6c28`: `fig02_sigma_policy_delay.png`, `fig03_separator_sdr.png`, `fig05_estimate_delay.png`, and `fig08_networks.png`. Captions link each PNG and its supporting CSV. They report MBSTOI predictions, not listening-test outcomes.
 
 ## Signal model
 
@@ -42,10 +42,12 @@ python -m http.server 8000
 
 Open http://localhost:8000/jaes-aar/. The GitHub Actions workflow builds the same static directory and publishes it through GitHub Pages. No GPU or microphone is required. The renderer verifies the Git blob of every remote model and the architecture before loading them, and the workflow checks that exactly 20 FLAC files were produced.
 
-## Provenance
+## Provenance and image assets
 
 - Joint decisions (9 Dec 2026), including nominal `G = 20 dB`, head-on-target delay analyses, the delay grid and the MBSTOI reference clock: `joaocolombari/tiresias_aar_benchmark`, `docs/jaes/DECISOES_2026-12-09.md`, commit `c838d98`.
-- Delay figure and sigma policy: `results/jaes-2026-12-10`, commit `4be6c28`, run `383ae15`, config `4884f9ea`. Delay data: `gain_sweep/metrics/sigma_robustness_surface.csv`. Width values: `metrics/sigma_policy_by_separation.csv`; implementation: `src/aar_benchmark/sigma_experiment.py`.
+- Figures and sigma policy: `results/jaes-2026-12-10`, commit `4be6c28`, run `383ae15`, config `4884f9ea`. The displayed PNGs and supporting CSV paths are linked directly from their page captions. Width values: `metrics/sigma_policy_by_separation.csv`; implementation: `src/aar_benchmark/sigma_experiment.py`.
 - Network architecture and page checkpoints: `BrianLahr/jaes-special-issue-nov26`, pinned in `tools/render.py`. The article network run uses model commit `8a3dfd5`.
+- Tiresias logo: the official project asset [`/tiresias-icon-full.png`](https://tiresias-web-gamma.vercel.app/tiresias-icon-full.png), downloaded unchanged on 11 December 2026 (SHA-256 `78c9fbde395a658e8f9982601930350bfbebda6e5458944c20cf1bc1331e0f5`).
+- Tiresias REV-0 board photograph: the official project asset [`/board-size.jpeg`](https://tiresias-web-gamma.vercel.app/board-size.jpeg), proportionally resized to 1600 × 1147 px for the page; no crop or content alteration.
 
 HRIR credit: Bill Gardner and Keith Martin, MIT Media Lab Machine Listening Group (1994), MIT KEMAR normal pinna. Speech synthesis: CMU Flite, SLT and RMS voices.

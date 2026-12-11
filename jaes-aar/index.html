@@ -1,58 +1,345 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#152f32"><link rel="icon" href="data:,"><title>Directional listening · Tiresias Audio Lab</title><link rel="stylesheet" href="style.css"><script defer src="stage.js"></script><script defer src="app.js"></script></head>
-<body><header><div class="wrap mast"><a href="./" class="brand"><span class="mark" aria-hidden="true">ı▮ı▮ı</span> Tiresias <b>/</b> Audio Lab</a><nav aria-label="Page"><a href="#listen">Listen</a><a href="#method">Method</a></nav></div></header>
-<main class="wrap">
-<section class="intro"><div class="eyebrow"><span></span> AUGMENTED AUDITORY REALITY</div><h1>Directional listening<span>.</span></h1><p>Two talkers share an acoustic scene. Face a voice, reinforce it, and hear how separation and delay change what reaches each ear. A model-based companion to the JAES study.</p><div class="credit">An interactive companion by Brian Lahr and João Colombari Carlet</div></section>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="A JAES study companion from GMETA Audio: direct sound plus delayed, attention-weighted reinforcement, with MBSTOI predictions and a binaural listening demonstration on the Tiresias platform.">
+<meta name="author" content="Brian Lahr and João Colombari Carlet">
+<meta property="og:title" content="Directional reinforcement in augmented auditory reality">
+<meta property="og:description" content="Direct sound, delayed reinforcement, and head-orientation attention in a binaural listening demonstration from GMETA Audio.">
+<meta property="og:type" content="article">
+<link rel="icon" href="media/tiresias-icon-full.png" type="image/png">
+<title>Directional reinforcement in augmented auditory reality · Tiresias · GMETA Audio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script defer src="stage.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
 
-<section id="listen" aria-label="Listening experiment"><div class="board">
-<div class="scene"><div class="stagehead"><h2>Spatial scene</h2><span id="stageInfo">Δ 60° · σ 24.0°</span></div><canvas id="stage" aria-label="Top-down view of the listener, Source A (target), Source B (interferer), head orientation and attention lobe. Adjust their azimuths using the controls below."></canvas><div class="legend"><span><i class="target"></i> Source A · target</span><span><i class="other"></i> Source B · interferer</span><span><i class="listener"></i> Listener</span></div></div>
-<div class="controls"><h2>Listening conditions</h2><label for="scene">Scene</label><select id="scene"><option value="front">On axis · Source B right</option><option value="offset">Look error · 10°</option><option value="left">On axis · Source B left</option><option value="free">Free placement · oracle</option></select>
-<p class="hint" id="modeNote">Pre-rendered causal-separator scene · fixed look direction · no head-orientation input.</p>
-<label for="model">Reinforcement estimator</label><select id="model"><option>SMALL-RAW</option><option>NET-RAW</option><option>SMALL-RAW-JIT4</option><option>SMALL-RAW-L16</option><option>SMALL-REF-L16</option><option>SMALL-REF-JIT4-L16</option><option value="oracle">Oracle · isolated images</option></select>
-<label for="gain">Gain ceiling G <output id="gainVal">20 dB</output></label><input id="gain" type="range" min="0" max="20" step="1" value="20"><div class="bounds"><span>0 dB</span><span>20 dB</span></div>
-<p class="hint">In free placement, g<sub>j</sub> = 10<sup>G a<sub>j</sub>/20</sup>; fixed network scenes use the nominal ceiling g = 10<sup>G/20</sup>. No loudness matching: at G &gt; 0 the reinforced path is intentionally louder.</p>
-<label for="delay">Reinforcement delay</label><select id="delay"></select>
-<p class="hint">The direct mixture stays on its own clock; this delay applies only to the reinforcement.</p>
-</div></div>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./" aria-label="Tiresias, a GMETA Audio project">
+      <img src="media/tiresias-icon-full.png" alt="" width="40" height="40">
+      <span class="brand-text"><strong>Tiresias</strong><small>GMETA Audio</small></span>
+    </a>
+    <nav aria-label="Page sections">
+      <a href="#model-section">Model</a>
+      <a href="#listen">Listen</a>
+      <a href="#results">Results</a>
+      <a href="#methods">Methods</a>
+    </nav>
+  </div>
+</header>
 
-<div class="transport"><button id="play" class="play"><span id="playIcon" aria-hidden="true">▶</span> <span id="playText">Play scene</span></button><div class="timeline"><label class="sr" for="seek">Playback position</label><input type="range" id="seek" min="0" max="1000" value="0" step="1"><span id="clock">0:00 / 0:05</span></div><div class="switch" role="group" aria-label="Compare signal paths"><button id="direct" aria-pressed="false">Direct mixture</button><button id="enhanced" aria-pressed="true">Reinforced</button></div></div>
-<div class="status"><span id="status" role="status">Ready · stereo headphones recommended</span><span>44.1 kHz · binaural · prediction companion</span></div>
+<main id="main">
+  <section class="hero wrap" aria-labelledby="page-title">
+    <p class="kicker">GMETA Audio · Tiresias platform</p>
+    <h1 id="page-title">Directional reinforcement in augmented auditory reality</h1>
+    <p class="byline">Brian Lahr and João Colombari Carlet</p>
+    <p class="affiliation">Universidade de São Paulo · São Carlos, Brazil</p>
+    <p class="lede">A hearing device can reinforce the talker you face while leaving the direct sound untouched. This page explains the model, lets you hear the two signal paths, and presents selected MBSTOI predictions from the JAES study: a delayed target estimate, gains up to 20 dB, and an attention width close to 0.4 of the angular source separation.</p>
+    <p class="context">Work from GMETA Audio, developed on the open Tiresias hearing-aid platform. JAES special issue on audio for extended reality, 2026.</p>
+  </section>
 
-<div class="geometry"><div><h2>Scene geometry</h2><p id="geoHelp">Pre-rendered network scenes keep the head and sources fixed. Choose free placement to rotate the listener; that mode uses the oracle.</p><p class="hint">Network presets are pre-rendered with a fixed look direction. Free placement is oracle-only.</p></div><div class="angles">
-<label>Head yaw <output id="headVal"></output><input id="head" type="range" min="-180" max="180" step="5" value="0"></label>
-<label>Source A <output id="targetVal"></output><input id="target" type="range" min="-180" max="180" step="5" value="0"></label>
-<label>Source B <output id="interfererVal"></output><input id="interferer" type="range" min="-180" max="180" step="5" value="60"></label></div></div></section>
+  <figure class="figure figure-wide lead-figure">
+    <a href="media/fig05_estimate_delay.png" target="_blank" rel="noopener" aria-label="Open Figure 1 at full resolution">
+      <img src="media/fig05_estimate_delay.png" alt="Two panels. Left: delta MBSTOI against source-estimate delay for 10, 90, and 180 degree separations; benefit falls with delay and is lowest at 10 degrees. Right: distance from the zero-delay oracle as a heat map over delay and separation." width="2301" height="863" fetchpriority="high">
+    </a>
+    <figcaption>
+      <p class="fig-number">Figure 1</p>
+      <p class="fig-title">Delay erodes the predicted benefit.</p>
+      <p>ΔMBSTOI = MBSTOI − MBSTOI(unprocessed), with the clean target on the direct-path clock. Ideal separation, analytical σ(Δ), G = 20 dB, head on target. Lines: angular separation of 10°, 90°, and 180°; six EARS dyads, regular style, 4 s, MMHR KEMAR HRIRs; bands are ±1 SEM across dyads. At 10° the benefit crosses zero between 8.71 and 11.61 ms; at 180° it remains positive at 17.41 ms.</p>
+      <p class="fig-source">Source: <a href="https://github.com/joaocolombari/tiresias_aar_benchmark/blob/4be6c28f5015fdd5a53d07fab09f487bfedb393d/results/jaes-2026-12-10/paper_figures/fig05_estimate_delay.png"><code>fig05_estimate_delay.png</code></a> and <a href="https://github.com/joaocolombari/tiresias_aar_benchmark/blob/4be6c28f5015fdd5a53d07fab09f487bfedb393d/results/jaes-2026-12-10/impairment_surface/metrics/sigma_robustness_pair_scores.csv"><code>sigma_robustness_pair_scores.csv</code></a>. Benchmark run 383ae15, config 4884f9ea, results commit 4be6c28. Model prediction, not a listening test. <a href="media/fig05_estimate_delay.png" target="_blank" rel="noopener">Full-resolution figure</a>.</p>
+    </figcaption>
+  </figure>
 
-<section id="method"><div class="eyebrow"><span></span> LISTENING NOTES</div><h2>What reaches the ear?</h2><div class="notes">
-<article><h3>Two paths, one clock</h3><p>The direct mixture plays the two binaural voices with no delay. The reinforced path adds a delayed copy of the target estimate, or of both isolated images in free placement. The direct sound stays on its own clock; the selected delay applies only to reinforcement. There is no automatic equalization, so A/B is not loudness-matched: at G &gt; 0 the reinforced path is intentionally louder. At 0 dB the two paths coincide.</p></article>
-<article><h3>Six causal estimators</h3><p>Each network preset is a different diagnostic-013 checkpoint. The 64/32 models deliver after 96 samples (2.18 ms); the L16 models after 24 samples (0.54 ms). The delay menu includes each model's native delivery time and the article's delay grid from the first causal value for that model. It sets total reinforcement delay, independently of device playback latency.</p></article>
-<article><h3>Attention and width</h3><p>Free placement uses the isolated source images and measured horizontal MIT KEMAR responses at 5° steps. Gain follows g<sub>j</sub> = 10<sup>G a<sub>j</sub>/20</sup> with a<sub>j</sub> = exp(−α<sub>j</sub><sup>2</sup>/2σ<sup>2</sup>). The analytical width is σ = 0.39982Δ through 120°; above 120° an exact wrapped-angle optimum is used. Fixed network presets use the nominal ceiling G; the attention-weighted gain law is applied in free placement. The six trained networks are never rotated: they appear only in the fixed pre-rendered scenes.</p></article>
-</div>
+  <section id="model-section" class="section wrap" aria-labelledby="model-title">
+    <div class="section-head">
+      <p class="kicker">Model</p>
+      <h2 id="model-title">Direct sound, delayed reinforcement, and attention</h2>
+      <p class="section-lede">The direct binaural mixture reaches the listener on its own clock. The device estimates the attended source and adds a delayed, amplified copy. Head orientation decides how much reinforcement each source receives.</p>
+    </div>
 
-<div class="evidence">
-<figure class="delayfig"><div class="fighead"><h3>Benefit vs. reinforcement delay</h3><span>Δ = 60° · G = 20 dB</span></div>
-<svg viewBox="0 0 620 300" role="img" aria-labelledby="delayTitle delayDesc">
-<title id="delayTitle">Predicted MBSTOI benefit versus reinforcement delay</title>
-<desc id="delayDesc">A line chart of delta MBSTOI against reinforcement delay from zero to 17.41 milliseconds. The benefit falls from about 0.158 at zero delay, crosses zero near 8.7 milliseconds, and reaches about minus 0.183 at 17.41 milliseconds. A shaded band shows the 95 percent bootstrap interval.</desc>
-<g class="grid" aria-hidden="true"><line x1="64" x2="596" y1="36" y2="36"/><line x1="64" x2="596" y1="76" y2="76"/><line x1="64" x2="596" y1="156" y2="156"/><line x1="64" x2="596" y1="196" y2="196"/><line x1="64" x2="596" y1="236" y2="236"/><line x1="108.3" x2="108.3" y1="28" y2="236"/><line x1="130.5" x2="130.5" y1="28" y2="236"/><line x1="197" x2="197" y1="28" y2="236"/><line x1="241.3" x2="241.3" y1="28" y2="236"/><line x1="330" x2="330" y1="28" y2="236"/><line x1="418.7" x2="418.7" y1="28" y2="236"/></g>
-<path class="ci" d="M 64.0,36.4 L 108.3,38.5 L 130.5,41.4 L 197.0,54.3 L 241.3,66.5 L 330.0,91.2 L 418.7,115.9 L 596.0,152.8 L 596.0,228.6 L 418.7,171.5 L 330.0,142.6 L 241.3,112.3 L 197.0,96.0 L 130.5,77.2 L 108.3,72.7 L 64.0,68.3 Z"/>
-<line class="zero" x1="64" y1="116" x2="596" y2="116"/>
-<polyline class="curve" points="64.0,52.7 108.3,56.3 130.5,59.8 197.0,75.2 241.3,88.5 330.0,116.0 418.7,143.1 596.0,189.2"/>
-<g class="dots" aria-hidden="true"><circle cx="64" cy="52.7" r="3.4"/><circle cx="108.3" cy="56.3" r="3.4"/><circle cx="130.5" cy="59.8" r="3.4"/><circle cx="197" cy="75.2" r="3.4"/><circle cx="241.3" cy="88.5" r="3.4"/><circle cx="330" cy="116" r="3.4"/><circle cx="418.7" cy="143.1" r="3.4"/><circle cx="596" cy="189.2" r="3.4"/></g>
-<g class="axis" aria-hidden="true"><text x="56" y="40" text-anchor="end">0.2</text><text x="56" y="80" text-anchor="end">0.1</text><text x="56" y="120" text-anchor="end">0</text><text x="56" y="160" text-anchor="end">−0.1</text><text x="56" y="200" text-anchor="end">−0.2</text><text x="56" y="240" text-anchor="end">−0.3</text><text x="64" y="254" text-anchor="middle">0</text><text x="130.5" y="254" text-anchor="middle">2.18</text><text x="197" y="254" text-anchor="middle">4.35</text><text x="330" y="254" text-anchor="middle">8.71</text><text x="418.7" y="254" text-anchor="middle">11.61</text><text x="596" y="254" text-anchor="end">17.41</text><text x="330" y="278" text-anchor="middle">Reinforcement delay τ (ms)</text><text x="16" y="132" text-anchor="middle" transform="rotate(-90 16 132)">ΔMBSTOI vs. unprocessed</text></g>
-</svg>
-<figcaption><strong>Figure 1.</strong> Predicted benefit of reinforcement against delay. ΔMBSTOI = MBSTOI − MBSTOI(unprocessed), with the clean target on the direct-path clock as reference. Six EARS dyads at 60° separation, KEMAR HRIR, regular style, 4 s, head on target, ideal separation, direct path present, G = 20 dB; band = 95% dyad bootstrap interval; delay grid 0/1.45/2.18/4.35/5.80/8.71/11.61/17.41 ms. <span class="prov">Source: João Colombari's benchmark, <a href="https://github.com/joaocolombari/tiresias_aar_benchmark/blob/4be6c28f5015fdd5a53d07fab09f487bfedb393d/results/jaes-2026-12-10/gain_sweep/metrics/sigma_robustness_surface.csv"><code>sigma_robustness_surface.csv</code></a>, run 383ae15, config 4884f9ea, commit 4be6c28. Model prediction, not a listening test; the public samples on this page use synthetic speech and MIT KEMAR.</span></figcaption></figure>
+    <div class="model-grid">
+      <div class="model-text">
+        <p>The direct path is never delayed or equalized. It carries both talkers and preserves the natural arrival time of the scene. The reinforced path adds the target estimate, delayed by <em>D</em> and scaled by an excess gain.</p>
+        <p>The gain is set by the angular distance between the head direction and each source. A Gaussian attention lobe centered on the head gives the attended source full gain and attenuates the interferer. For a source at angle <em>α</em>, <em>a</em> = exp(−α²/2σ²); the width σ is tied to the angular separation Δ.</p>
+        <p>The paper fixes the analytical width near 0.4Δ through 120° and uses an exact circular optimum above 120°, where the lobe starts to wrap around the head. The table gives the resulting values, checked against João Colombari's implementation and CSV.</p>
+        <p>Two impairments compete with the benefit: the delay of the estimate and the leakage of the interferer into that estimate. The next sections show both, first in the listening demo and then in the selected predictions.</p>
+      </div>
 
-<aside class="sigma"><h3>Analytical width check</h3><p class="hint">The gain law's σ, checked against João's implementation and CSV rather than assumed to be 0.4Δ everywhere.</p>
-<table class="sigma-table"><caption class="sr">Analytical attention width by source separation</caption><thead><tr><th>Δ</th><th>σ</th><th>σ/Δ</th></tr></thead><tbody><tr><td>60°</td><td>24.0°</td><td>0.400</td></tr><tr><td>120°</td><td>48.0°</td><td>0.400</td></tr><tr><td>150°</td><td>57.3°</td><td>0.382</td></tr><tr><td>180°</td><td>59.4°</td><td>0.330</td></tr></tbody></table><p class="hint">Through 120°, σ = 0.39982Δ. Above 120°, the exact circular optimum bends below 0.4 (59.41° at 180°). Values: <a href="https://github.com/joaocolombari/tiresias_aar_benchmark/blob/4be6c28f5015fdd5a53d07fab09f487bfedb393d/results/jaes-2026-12-10/metrics/sigma_policy_by_separation.csv"><code>sigma_policy_by_separation.csv</code></a>; implementation: <a href="https://github.com/joaocolombari/tiresias_aar_benchmark/blob/c838d984df0dfd9ff77f8cfa386d2837fbf0860f/src/aar_benchmark/sigma_experiment.py"><code>sigma_experiment.py</code></a>.</p></aside>
-</div>
+      <aside class="equation-panel" aria-label="Signal model">
+        <p class="eq-label">Signal at the ears</p>
+        <p class="eq">y[n] = d[n] + (g − 1) z[n − D]</p>
+        <p class="eq">g = 10<sup>G/20</sup>, G ≤ 20 dB</p>
+        <p class="eq">a<sub>j</sub> = exp(−α<sub>j</sub><sup>2</sup> / 2σ<sup>2</sup>)</p>
+        <p class="eq-note"><em>d</em> direct mixture · <em>z</em> target estimate · <em>D</em> reinforcement delay · <em>α</em> source angle from the head · σ attention width</p>
+      </aside>
+    </div>
 
-<details><summary>Audio, signal model and provenance</summary><div>
-<p>The voices are original English sentences synthesized with CMU Flite (SLT and RMS). Binaural filtering uses the normal-pinna KEMAR measurements of Bill Gardner and Keith Martin, MIT Media Lab, 1994. These listening examples use a different corpus and HRIR set from the paper's EARS / MMHR evaluation. The REF models retain the blocking filters stored during training.</p>
-<p>In a fixed scene, B plays d[n] + (g − 1) z[n − D], where d is the direct binaural mixture, z the target estimate (the isolated target for the oracle), D the selected reinforcement delay, and g = 10<sup>G/20</sup>. The direct term is never delayed. In free placement, each isolated source j receives its own excess gain g<sub>j</sub> − 1 = 10<sup>G a<sub>j</sub>/20</sup> − 1; the reinforcement is the sum of the delayed isolated images. When the sources coincide, both receive full gain only if the listener faces them, using the zero-width limit. The free scene uses the oracle for every pose; the six trained networks are used only in the fixed pre-rendered scenes. A fixed −2 dBFS safety limiter after the bus prevents hard clipping in extreme free placements; it is inactive in the fixed scenes at G = 20 dB and does not equalize A/B.</p>
-<p><strong>What the numbers are.</strong> The MBSTOI values shown here and the article's ΔTIR values are computational predictions, not measured perceptual improvement. The article's results use the EARS corpus and MMHR HRIRs under its own conditions; the public samples here use synthetic speech and MIT KEMAR. A/B is not loudness-matched: at G = 20 dB the reinforced path is intentionally higher in level. Playback comparisons are illustrative listening examples.</p>
-<p><strong>Version and provenance.</strong> The fixed scenes and gains follow the joint decisions of 9 December 2026: nominal G = 20 dB, head on target for the delay/gain/leakage analyses, MBSTOI with the clean reference on the direct-sound clock, and the article's 0/64/96/192/256/384/512/768-sample delay grid, with each model's native delivery time added where it is earlier. The delay figure is from the <code>gain_sweep</code> stage of the <code>results/jaes-2026-12-10</code> run (commit 4be6c28, run 383ae15, config 4884f9ea). The public page's six checkpoints are pinned in <code>tools/render.py</code>; the article network run uses model commit 8a3dfd5.</p>
-<p><a href="https://github.com/joaocolombari/tiresias_aar_benchmark/blob/c838d984df0dfd9ff77f8cfa386d2837fbf0860f/docs/jaes/DECISOES_2026-12-09.md">Joint decisions</a> · <a href="https://github.com/joaocolombari/tiresias_aar_benchmark/tree/4be6c28f5015fdd5a53d07fab09f487bfedb393d/results/jaes-2026-12-10">Benchmark results</a> · <a href="https://github.com/BrianLahr/jaes-special-issue-nov26/tree/13d69a9a3edaaa780c4b19492ac83d8820fe8e76">Neural experiments</a> · <a href="https://sound.media.mit.edu/resources/KEMAR.html">MIT KEMAR</a></p>
-</div></details>
-</section>
-</main><footer><div class="wrap">Tiresias Audio Lab <span>Audio for Extended Reality · 2026</span></div></footer></body></html>
+    <div class="attention-grid">
+      <div>
+        <h3>Analytical attention width</h3>
+        <p>Through 120°, σ = 0.39982Δ. Above 120°, the circular optimum bends below 0.4: 57.3° at 150° separation and 59.4° at 180°.</p>
+      </div>
+      <table class="data-table">
+        <caption>σ by angular source separation</caption>
+        <thead><tr><th scope="col">Δ</th><th scope="col">σ</th><th scope="col">σ/Δ</th></tr></thead>
+        <tbody>
+          <tr><td>60°</td><td>24.0°</td><td>0.400</td></tr>
+          <tr><td>120°</td><td>48.0°</td><td>0.400</td></tr>
+          <tr><td>150°</td><td>57.3°</td><td>0.382</td></tr>
+          <tr><td>180°</td><td>59.4°</td><td>0.330</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small-source">Values: <a href="https://github.com/joaocolombari/tiresias_aar_benchmark/blob/4be6c28f5015fdd5a53d07fab09f487bfedb393d/results/jaes-2026-12-10/metrics/sigma_policy_by_separation.csv"><code>sigma_policy_by_separation.csv</code></a>; implementation: <a href="https://github.com/joaocolombari/tiresias_aar_benchmark/blob/4be6c28f5015fdd5a53d07fab09f487bfedb393d/src/aar_benchmark/sigma_experiment.py"><code>sigma_experiment.py</code></a>.</p>
+  </section>
+
+  <section id="listen" class="section demo-section" aria-labelledby="listen-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Demonstration</p>
+        <h2 id="listen-title">Hear the direct and reinforced paths</h2>
+        <p class="section-lede">Use stereo headphones. Start the scene, switch between <strong>Direct mixture</strong> and <strong>Reinforced</strong>, then change the reinforcement delay and gain. A/B is not loudness-matched: at G &gt; 0 the reinforced path is intentionally louder.</p>
+      </div>
+
+      <div class="demo-shell">
+        <div class="board">
+          <div class="scene">
+            <div class="stagehead"><h3>Spatial scene</h3><span id="stageInfo">Δ 60° · σ 24.0°</span></div>
+            <canvas id="stage" aria-label="Top-down view of the listener, Source A (target), Source B (interferer), head orientation, and the attention lobe centered on the head. Adjust the angles with the controls when free placement is selected."></canvas>
+            <div class="legend" aria-label="Scene legend">
+              <span><i class="target"></i>Source A · target</span>
+              <span><i class="other"></i>Source B · interferer</span>
+              <span><i class="listener"></i>Head</span>
+            </div>
+          </div>
+
+          <div class="controls">
+            <h3>Listening conditions</h3>
+            <div class="control">
+              <label for="scene">Scene</label>
+              <select id="scene">
+                <option value="front">On axis · Source B right</option>
+                <option value="offset">Look error · 10°</option>
+                <option value="left">On axis · Source B left</option>
+                <option value="free">Free placement · oracle only</option>
+              </select>
+              <p class="hint" id="modeNote">Pre-rendered causal-separator scene · fixed look direction · no head-orientation input.</p>
+            </div>
+
+            <div class="control">
+              <label for="model">Reinforcement estimator</label>
+              <select id="model">
+                <option>SMALL-RAW</option>
+                <option>NET-RAW</option>
+                <option>SMALL-RAW-JIT4</option>
+                <option>SMALL-RAW-L16</option>
+                <option>SMALL-REF-L16</option>
+                <option>SMALL-REF-JIT4-L16</option>
+                <option value="oracle">Oracle · isolated images</option>
+              </select>
+              <p class="hint">Six causal checkpoints are available in the fixed scenes. Free placement uses the oracle only; the trained networks are not rotated or moved to arbitrary positions.</p>
+            </div>
+
+            <div class="control">
+              <label for="gain">Gain ceiling G <output id="gainVal">20 dB</output></label>
+              <input id="gain" type="range" min="0" max="20" step="1" value="20">
+              <div class="bounds"><span>0 dB</span><span>20 dB</span></div>
+              <p class="hint">Fixed network scenes use the nominal ceiling g = 10<sup>G/20</sup>; free placement applies the attention-weighted g<sub>j</sub> = 10<sup>G a<sub>j</sub>/20</sup>. No automatic equalization.</p>
+            </div>
+
+            <div class="control">
+              <label for="delay">Reinforcement delay</label>
+              <select id="delay"></select>
+              <p class="hint">The direct mixture stays on its own clock; this delay applies only to the reinforcement.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="transport">
+          <button id="play" class="play"><span id="playIcon" aria-hidden="true">▶</span> <span id="playText">Play scene</span></button>
+          <div class="timeline">
+            <label class="sr" for="seek">Playback position</label>
+            <input type="range" id="seek" min="0" max="1000" value="0" step="1">
+            <span id="clock">0:00 / 0:05</span>
+          </div>
+          <div class="switch" role="group" aria-label="Compare signal paths">
+            <button id="direct" aria-pressed="false">Direct mixture</button>
+            <button id="enhanced" aria-pressed="true">Reinforced</button>
+          </div>
+        </div>
+        <div class="status"><span id="status" role="status">Ready · stereo headphones recommended</span><span>44.1 kHz · binaural · prediction companion</span></div>
+
+        <div class="geometry">
+          <div>
+            <h3>Scene geometry <span class="small-label">oracle only</span></h3>
+            <p id="geoHelp">Pre-rendered network scenes keep the head and sources fixed. Free rotation and arbitrary positions are available only with the oracle.</p>
+          </div>
+          <div class="angles">
+            <label>Head yaw <output id="headVal"></output><input id="head" type="range" min="-180" max="180" step="5" value="0"></label>
+            <label>Source A <output id="targetVal"></output><input id="target" type="range" min="-180" max="180" step="5" value="0"></label>
+            <label>Source B <output id="interfererVal"></output><input id="interferer" type="range" min="-180" max="180" step="5" value="60"></label>
+          </div>
+        </div>
+      </div>
+
+      <p class="demo-note">The demonstration uses synthetic English speech (CMU Flite) and MIT KEMAR normal-pinna HRIRs. The article's predictions use six EARS dyads and MMHR KEMAR HRIRs. The two sets are not level-matched and are not a substitute for the paper's evaluation.</p>
+    </div>
+  </section>
+
+  <section id="results" class="section results-section" aria-labelledby="results-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Results</p>
+        <h2 id="results-title">What the predictions show</h2>
+        <p class="section-lede">All values are computational MBSTOI predictions, not measured perceptual improvement. Each figure states its separation, gain, head condition, dyads, and data source.</p>
+      </div>
+
+      <article class="result">
+        <header class="result-head">
+          <p class="fig-number">Figure 2</p>
+          <h3>The analytical attention width tracks the in-sample MBSTOI optimum</h3>
+          <p>Across source separations, the MBSTOI-best width selected on the same dyads stays close to the analytical curve, especially through 120°. Increasing the estimate delay lowers the whole surface; at 8.71 ms most of the predicted benefit is gone or negative. The analytical width is therefore kept fixed a priori, and delay is treated as a first-order impairment.</p>
+        </header>
+        <figure class="figure">
+          <a href="media/fig02_sigma_policy_delay.png" target="_blank" rel="noopener" aria-label="Open Figure 2 at full resolution">
+            <img src="media/fig02_sigma_policy_delay.png" alt="Three heat maps of predicted delta MBSTOI over attention width sigma and source separation at estimate delays of 0, 4.35, and 8.71 milliseconds. White circles mark the in-sample best sigma and a dashed line marks the analytical sigma." width="3095" height="1103" loading="lazy">
+          </a>
+          <figcaption>
+            <p class="fig-number">Figure 2</p>
+            <p class="fig-title">Controller optimum and predicted intelligibility under estimate delay.</p>
+            <p>ΔMBSTOI versus unprocessed over σ × angular separation at τ = 0, 4.35, and 8.71 ms. Circles are the MBSTOI-best σ selected in sample on the same dyads; the dashed curve is the analytical σ fixed a priori. Ideal separation, analytical σ policy, G = 20 dB, angular mean over head orientations; six EARS dyads, regular style, 4 s, MMHR KEMAR HRIRs. Colour is the mean over dyads.</p>
+            <p class="fig-source">Source: <a href="https://github.com/joaocolombari/tiresias_aar_benchmark/blob/4be6c28f5015fdd5a53d07fab09f487bfedb393d/results/jaes-2026-12-10/paper_figures/fig02_sigma_policy_delay.png"><code>fig02_sigma_policy_delay.png</code></a> and <a href="https://github.com/joaocolombari/tiresias_aar_benchmark/blob/4be6c28f5015fdd5a53d07fab09f487bfedb393d/results/jaes-2026-12-10/metrics/sigma_robustness_pair_scores.csv"><code>sigma_robustness_pair_scores.csv</code></a>. Run 383ae15, results commit 4be6c28. Prediction, not a listening test. <a href="media/fig02_sigma_policy_delay.png" target="_blank" rel="noopener">Full-resolution figure</a>.</p>
+          </figcaption>
+        </figure>
+      </article>
+
+      <article class="result">
+        <header class="result-head">
+          <p class="fig-number">Figure 3</p>
+          <h3>Leakage and delay both remove the benefit</h3>
+          <p>With the analytical width, zero estimate delay, and ideal separation, reinforcement gives the largest predicted benefit. As interferer leakage rises from ideal (∞ dB) to 0 dB, the benefit falls toward zero and the distance from the zero-delay oracle grows. The three separations share the same qualitative tolerance, but 10° has less headroom than 90° or 180°.</p>
+        </header>
+        <figure class="figure">
+          <a href="media/fig03_separator_sdr.png" target="_blank" rel="noopener" aria-label="Open Figure 3 at full resolution">
+            <img src="media/fig03_separator_sdr.png" alt="Two panels. Left: predicted delta MBSTOI versus leakage SDR for 10, 90, and 180 degree separations, falling to zero at 0 dB leakage. Right: heat map of distance from the zero-delay oracle over leakage and separation." width="2301" height="863" loading="lazy">
+          </a>
+          <figcaption>
+            <p class="fig-number">Figure 3</p>
+            <p class="fig-title">Separator leakage tolerance.</p>
+            <p>τ = 0 and ideal separation is ORACLE0; analytical σ, G = 20 dB, head on target. (a) ΔMBSTOI versus unprocessed. (b) ΔMBSTOI relative to ORACLE0. Leakage SDR runs from ideal (∞) to 0 dB; lines show 10°, 90°, and 180°; bands are ±1 SEM across six EARS dyads (regular style, 4 s, MMHR KEMAR HRIRs).</p>
+            <p class="fig-source">Source: <a href="https://github.com/joaocolombari/tiresias_aar_benchmark/blob/4be6c28f5015fdd5a53d07fab09f487bfedb393d/results/jaes-2026-12-10/paper_figures/fig03_separator_sdr.png"><code>fig03_separator_sdr.png</code></a> and <a href="https://github.com/joaocolombari/tiresias_aar_benchmark/blob/4be6c28f5015fdd5a53d07fab09f487bfedb393d/results/jaes-2026-12-10/impairment_surface/metrics/sigma_robustness_pair_scores.csv"><code>sigma_robustness_pair_scores.csv</code></a>. Run 383ae15, results commit 4be6c28. Prediction, not a listening test. <a href="media/fig03_separator_sdr.png" target="_blank" rel="noopener">Full-resolution figure</a>.</p>
+          </figcaption>
+        </figure>
+      </article>
+
+      <article class="result">
+        <header class="result-head">
+          <p class="fig-number">Figure 4</p>
+          <h3>Real causal separators inside the attention law</h3>
+          <p>The six causal networks were evaluated with the head on the target and the analytical attention law. They remain below the ORACLE0 curve and become less effective at large separations; panel (b) places each network on the leakage axis and labels its delivery delay <em>D</em>. These are fixed, head-on-target conditions, which is why the demonstration does not rotate the trained networks.</p>
+        </header>
+        <figure class="figure">
+          <a href="media/fig08_networks.png" target="_blank" rel="noopener" aria-label="Open Figure 4 at full resolution">
+            <img src="media/fig08_networks.png" alt="Two panels. Left: predicted delta MBSTOI across angular separation for six causal networks and the zero-delay oracle curve. Right: each network's mean benefit plotted against its equivalent leakage SDR, with delivery delays in the legend." width="2523" height="943" loading="lazy">
+          </a>
+          <figcaption>
+            <p class="fig-number">Figure 4</p>
+            <p class="fig-title">Real causal separators in the fixed-geometry evaluation.</p>
+            <p>G = 20 dB, head on target, analytical σ, fp32. (a) ΔMBSTOI versus unprocessed across angular separation, with ORACLE0 as the dashed reference. (b) Each network on the leakage axis of Figure 3, with its delivery delay D in samples. Bands are ±1 SEM across six EARS dyads (regular style, 4 s, MMHR KEMAR HRIRs). No free head rotation is evaluated here.</p>
+            <p class="fig-source">Source: <a href="https://github.com/joaocolombari/tiresias_aar_benchmark/blob/4be6c28f5015fdd5a53d07fab09f487bfedb393d/results/jaes-2026-12-10/paper_figures/fig08_networks.png"><code>fig08_networks.png</code></a> and <a href="https://github.com/joaocolombari/tiresias_aar_benchmark/blob/4be6c28f5015fdd5a53d07fab09f487bfedb393d/results/jaes-2026-12-10/networks/network_scores.csv"><code>network_scores.csv</code></a>. Run 383ae15, model submodule 8a3dfd5, results commit 4be6c28. Prediction, not a listening test. <a href="media/fig08_networks.png" target="_blank" rel="noopener">Full-resolution figure</a>.</p>
+          </figcaption>
+        </figure>
+      </article>
+    </div>
+  </section>
+
+  <section id="methods" class="section wrap" aria-labelledby="methods-title">
+    <div class="section-head">
+      <p class="kicker">Methods and material</p>
+      <h2 id="methods-title">Conditions, limits, and sources</h2>
+      <p class="section-lede">The page keeps the article's computational scope explicit. The listening demonstration is an illustration of the signal paths; it is not the perceptual experiment.</p>
+    </div>
+
+    <div class="methods-grid">
+      <div>
+        <h3>Evaluation</h3>
+        <p>Six speaker-disjoint EARS dyads (regular style, 4 s), MMHR KEMAR HRIRs, target and interferer at equal level. Delay, leakage, and network stages place the head on the target; the attention-width surface integrates head orientation over its prescribed grid. G = 20 dB nominal, with no automatic gain equalization.</p>
+        <h3>Metric</h3>
+        <p>MBSTOI with the clean target on the direct-path clock as the reference. ΔMBSTOI is reported against the unprocessed scene, and against ORACLE0 (ideal separation, zero estimate delay) where stated. Intervals are ±1 SEM across dyads. These are model predictions, not subjective test results.</p>
+        <h3>Geometry and validity</h3>
+        <p>The six trained networks are evaluated head-on-target in fixed look directions. The paper reports sensitivity to direction error; this page does not extend the networks to arbitrary geometry. Only the oracle mode exposes free horizontal rotation, and the scene labels that mode explicitly.</p>
+      </div>
+      <div>
+        <h3>Demonstration and article data</h3>
+        <p>The demonstration uses CMU Flite synthetic speech and MIT KEMAR normal-pinna HRIRs, with the checkpoints pinned in <code>tools/render.py</code>. The article predictions use EARS speech and MMHR KEMAR HRIRs. Samples, levels, and absolute scores are therefore not directly comparable.</p>
+        <h3>Levels</h3>
+        <p>The reinforced path is intentionally louder at G &gt; 0; A/B is not loudness-matched. A fixed −2 dBFS safety limiter after the bus prevents hard clipping in extreme free placements and does not equalize the paths. The direct mixture is never delayed.</p>
+        <h3>Version</h3>
+        <p>Run 383ae15, config SHA-256 4884f9ea…e537, results commit 4be6c28, model submodule 8a3dfd5, joint decisions of 9 December 2026. The delay grid is 0/64/96/192/256/384/512/768 samples at 44.1 kHz, with each model's native delivery time added where it is earlier.</p>
+      </div>
+    </div>
+
+    <div class="platform-block">
+      <figure class="platform-figure">
+        <img src="media/tiresias-board.jpg" alt="Photograph of the Tiresias REV-0 hearing-aid board beside a 1 BRL coin for scale." width="1600" height="1147" loading="lazy">
+        <figcaption>The Tiresias REV-0 board beside a 1 BRL coin. Photograph from the <a href="https://tiresias-web-gamma.vercel.app/">official Tiresias site</a>.</figcaption>
+      </figure>
+      <div>
+        <h3>The Tiresias platform</h3>
+        <p>Tiresias is an open-source hearing-aid platform from GMETA Audio at the Universidade de São Paulo. This study evaluates one function on that platform: directional reinforcement driven by head orientation and a causal target estimate. The demonstration is a browser companion, not device firmware.</p>
+        <p class="link-row"><a href="https://tiresias-web-gamma.vercel.app/">Tiresias project site</a> <a href="https://github.com/BrianLahr/my-portfolio/tree/main/jaes-aar">Page source</a></p>
+      </div>
+    </div>
+
+    <div class="source-lists">
+      <div>
+        <h3>Repositories and data</h3>
+        <ul class="link-list">
+          <li><a href="https://github.com/joaocolombari/tiresias_aar_benchmark/tree/4be6c28f5015fdd5a53d07fab09f487bfedb393d/results/jaes-2026-12-10">Benchmark results, run jaes-2026-12-10</a></li>
+          <li><a href="https://github.com/joaocolombari/tiresias_aar_benchmark/tree/4be6c28f5015fdd5a53d07fab09f487bfedb393d/results/jaes-2026-12-10/paper_figures">Paper figures</a> and <a href="https://github.com/joaocolombari/tiresias_aar_benchmark/blob/4be6c28f5015fdd5a53d07fab09f487bfedb393d/results/jaes-2026-12-10/provenance.json">provenance.json</a></li>
+          <li><a href="https://github.com/joaocolombari/tiresias_aar_benchmark/blob/4be6c28f5015fdd5a53d07fab09f487bfedb393d/docs/jaes/DECISOES_2026-12-09.md">Joint decisions, 9 December 2026</a></li>
+          <li><a href="https://github.com/BrianLahr/jaes-special-issue-nov26/tree/8a3dfd5100fc63ad6eccf3284a28e024648d8074">Neural experiments and checkpoints</a></li>
+          <li><a href="https://sound.media.mit.edu/resources/KEMAR.html">MIT KEMAR HRIRs</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Image credits</h3>
+        <ul class="link-list">
+          <li>Tiresias logo: <a href="https://tiresias-web-gamma.vercel.app/tiresias-icon-full.png"><code>tiresias-icon-full.png</code></a>, official project site.</li>
+          <li>Board photograph: <a href="https://tiresias-web-gamma.vercel.app/board-size.jpeg"><code>board-size.jpeg</code></a>, official project site; displayed as a 1600 px JPEG.</li>
+          <li>Figures 1–4: João Colombari's benchmark, commit 4be6c28, paths as linked in each caption.</li>
+        </ul>
+      </div>
+    </div>
+
+    <details class="technical">
+      <summary>Signal model and audio implementation</summary>
+      <div>
+        <p>In a fixed scene, B plays <em>d</em>[n] + (g − 1) <em>z</em>[n − D], where <em>d</em> is the direct binaural mixture, <em>z</em> the target estimate (the isolated target for the oracle), <em>D</em> the selected reinforcement delay, and g = 10<sup>G/20</sup>. The direct term is never delayed.</p>
+        <p>In free placement, each isolated source j receives its own excess gain g<sub>j</sub> − 1 = 10<sup>G a<sub>j</sub>/20</sup> − 1; the reinforcement is the sum of the delayed isolated images. When the sources coincide, both receive full gain only if the head faces them, using the zero-width limit. The free scene uses the oracle for every pose; the six trained networks are used only in the fixed pre-rendered scenes.</p>
+        <p>Playback uses 45 ms crossfades for scene, model, pose, delay, and seek changes, and ramped wet gains for A/B and gain changes. The voices are CMU Flite (SLT and RMS); binaural filtering uses the normal-pinna KEMAR measurements of Bill Gardner and Keith Martin, MIT Media Lab, 1994. The REF models retain their stored blocking filters. The safety limiter is a fixed −2 dBFS stage after the bus.</p>
+        <p>This companion was prepared by Brian Lahr and João Colombari Carlet. The identity follows the Tiresias project, a GMETA Audio platform at the Universidade de São Paulo.</p>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <img src="media/tiresias-icon-full.png" alt="" width="28" height="28">
+      <span><strong>Tiresias</strong> · GMETA Audio</span>
+    </div>
+    <p>Directional reinforcement in augmented auditory reality · 2026</p>
+  </div>
+</footer>
+</body>
+</html>
