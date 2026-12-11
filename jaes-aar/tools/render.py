@@ -24,6 +24,7 @@ MODELS = {
     'SMALL-RAW': (RTX_B, '44f9e9679a1b893a66776d69ad56ff7f9e7db705'),
     'SMALL-RAW-JIT4': (RTX_B, '26c4c248af2d4ecc62b67a731659d74f6fd86379'),
 }
+# World azimuths with the head at 0 degrees; keep in step with the fixed scenes in app.js.
 PRESETS = {'front': (0, 60), 'offset': (-10, 50), 'left': (0, -60)}
 VOICES = [
     ('target', 'slt', 'Follow the blue river past the old stone bridge. The water is calm today.'),

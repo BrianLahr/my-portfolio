@@ -1,70 +1,161 @@
-// World coordinates: x points right, z points forward, y points up.
+// Analytical attention width from the JAES protocol: 0.39982 * separation
+// through 120 degrees, then the exact wrapped-angle optimum (João Colombari's
+// sigma_experiment.py). Kept in one place for the scene drawing and the gain law.
+function attentionSigma(separationDeg) {
+  const sep = Math.abs(((separationDeg % 360) + 540) % 360 - 180);
+  if (sep < .001) return 0;
+  if (sep <= 120) return .39982029255546003 * sep;
+  const integral = (lo, hi, sigma) => sigma * Math.sqrt(Math.PI / 2) *
+    (erf(hi / (Math.SQRT2 * sigma)) - erf(lo / (Math.SQRT2 * sigma)));
+  const score = sigma => {
+    const target = integral(-sep / 2, sep / 2, sigma);
+    const interferer = integral(360 - 1.5 * sep, 180, sigma) + integral(sep / 2, 180, sigma);
+    return (target - interferer) / sep;
+  };
+  let lo = .1, hi = 180, a = lo + .3819660112501051 * (hi - lo), b = lo + .6180339887498949 * (hi - lo);
+  let fa = score(a), fb = score(b);
+  for (let i = 0; i < 80; i++) {
+    if (fa < fb) {lo = a; a = b; fa = fb; b = lo + .6180339887498949 * (hi - lo); fb = score(b);}
+    else {hi = b; b = a; fb = fa; a = lo + .3819660112501051 * (hi - lo); fa = score(a);}
+  }
+  return (lo + hi) / 2;
+}
+function erf(x) {
+  const sign = x < 0 ? -1 : 1;
+  x = Math.abs(x);
+  const t = 1 / (1 + .3275911 * x);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t
+    - .284496736) * t + .254829592) * t * Math.exp(-x * x);
+  return sign * y;
+}
+
+// Top-down technical view: x points right, z points forward (up). Azimuth 0 is
+// the front, positive azimuth turns right. The attention lobe is the Gaussian
+// gain law centred on the head yaw; the source markers stay fixed in the room.
 function drawStage(canvas, pose) {
   const ctx = canvas.getContext('2d');
   const {width:w, height:h} = canvas.getBoundingClientRect();
   const scale = Math.min(devicePixelRatio || 1, 2);
   canvas.width = Math.round(w * scale);
   canvas.height = Math.round(h * scale);
-  ctx.scale(scale, scale);
-  const unit = Math.min(w * .21, h * .43);
-  function project([x,y,z]) {
-    const k = unit / (1 + .12*z - .045*y);
-    return [w*.5 + x*k, h*.62 - (.57*z + .83*y)*k];
-  }
-  function shape(vertices, fill, stroke, thickness=1) {
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const cx = w * .5, cy = h * .53, R = Math.min(w * .36, h * .40);
+  const rad = a => a * Math.PI / 180;
+  const wrap = a => ((a % 360) + 540) % 360 - 180;
+  const point = (a, r) => [cx + r * Math.sin(rad(a)), cy - r * Math.cos(rad(a))];
+
+  // Range rings and 30-degree bearings.
+  ctx.save();
+  ctx.strokeStyle = 'rgba(131,181,168,.28)';
+  ctx.lineWidth = 1;
+  for (const r of [.35, .70, 1]) {
     ctx.beginPath();
-    vertices.map(project).forEach(([x,y],i)=>i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
-    if (fill) {ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
-    if (stroke) {ctx.strokeStyle=stroke;ctx.lineWidth=thickness;ctx.stroke();}
+    ctx.arc(cx, cy, R * r, 0, 2 * Math.PI);
+    ctx.stroke();
   }
-  const rad=a=>a*Math.PI/180;
-  const point=(a,r,y=0)=>[r*Math.sin(rad(a)),y,r*Math.cos(rad(a))];
-  for (let i=-6;i<=6;i++) {
-    const n=i*.48;
-    shape([[n,0,-1.65],[n,0,3.2]],null,'#73959226');
-    shape([[-3,0,n],[3,0,n]],null,'#73959226');
+  for (let a = 0; a < 360; a += 30) {
+    const [x, y] = point(a, R);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(x, y);
+    ctx.stroke();
   }
-  for (const r of [.66,1.32]) {
-    shape(Array.from({length:181},(_,i)=>point(i*2,r,.014)),null,'#83b5a877');
-  }
-  const wedge=Array.from({length:33},(_,i)=>point(pose.head-18+i*36/32,1.63,.02));
-  shape([[0,.02,0],...wedge,[0,.02,0]],'#91eabc1a','#9ce8c047');
-  shape([[0,.04,0],point(pose.head,1.66,.04)],null,'#b9f6c8',1.6);
-  function person(a,color,tag,side) {
-    const [x,,z]=point(a,1.32);
-    shape([[0,.014,0],[x,.014,z]],null,color+'80');
-    shape([[x,0,z],[x,.56,z]],null,color,2);
-    const [px,py]=project([x,.58,z]);
-    const grad=ctx.createRadialGradient(px-2,py-3,1,px,py,9);
-    grad.addColorStop(0,'#fffde8');grad.addColorStop(.4,color);grad.addColorStop(1,'#457069');
-    ctx.fillStyle=grad;ctx.beginPath();ctx.arc(px,py,8,0,2*Math.PI);ctx.fill();
-    const ty=py+(side?-15:22);
-    ctx.font='bold 11px monospace';ctx.textAlign='center';ctx.fillStyle=color;
-    ctx.fillText(tag, Math.max(45,Math.min(w-45,px)),ty);
-  }
-  // Draw a lit ellipsoid mesh for the head, ears, and nose, sorted by camera depth.
-  function listener() {
-    const polys=[], heading=rad(pose.head);
-    function rot(x,y,z) {return [x*Math.cos(heading)+z*Math.sin(heading),y,-x*Math.sin(heading)+z*Math.cos(heading)];}
-    function ellipsoid(center,size,base) {
-      function vertex(lat,lon) {
-        const a=rad(lat),b=rad(lon);
-        return rot(center[0]+size[0]*Math.cos(a)*Math.sin(b),center[1]+size[1]*Math.sin(a),center[2]+size[2]*Math.cos(a)*Math.cos(b));
-      }
-      for(let lat=-90;lat<90;lat+=15) for(let lon=0;lon<360;lon+=15) {
-        const v=[vertex(lat,lon),vertex(lat+15,lon),vertex(lat+15,lon+15),vertex(lat,lon+15)];
-        const normal=rot(Math.cos(rad(lat+7.5))*Math.sin(rad(lon+7.5)),Math.sin(rad(lat+7.5)),Math.cos(rad(lat+7.5))*Math.cos(rad(lon+7.5)));
-        const lum=.70+.26*(-.55*normal[0]+.75*normal[1]-.4*normal[2]);
-        polys.push({v,depth:v.reduce((s,p)=>s+p[2]*.83-p[1]*.57,0),c:'rgb('+base.map(c=>Math.round(c*lum)).join(',')+')'});
-      }
+  ctx.fillStyle = 'rgba(186,209,201,.75)';
+  ctx.font = '10px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('90°', cx + R + 14, cy + 3);
+  ctx.fillText('−90°', cx - R - 16, cy + 3);
+
+  const separation = Math.abs(wrap(pose.target - pose.interferer));
+  const sigma = attentionSigma(separation);
+  if (sigma > 0) {
+    const shape = [];
+    for (let a = 0; a <= 360; a += 2) {
+      const gain = Math.exp(-.5 * (wrap(a - pose.head) / sigma) ** 2);
+      shape.push(point(a, R * (.10 + .90 * gain)));
     }
-    ellipsoid([0,.14,0],[.32,.13,.19],[86,126,122]);
-    ellipsoid([0,.39,0],[.205,.255,.21],[211,227,215]);
-    ellipsoid([-.2,.37,0],[.047,.077,.046],[172,199,184]);
-    ellipsoid([.2,.37,0],[.047,.077,.046],[172,199,184]);
-    ellipsoid([0,.39,.20],[.047,.061,.077],[216,227,205]);
-    polys.sort((a,b)=>b.depth-a.depth).forEach(p=>shape(p.v,p.c,p.c,.65));
+    ctx.beginPath();
+    shape.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.closePath();
+    const fill = ctx.createRadialGradient(cx, cy, R * .04, cx, cy, R);
+    fill.addColorStop(0, 'rgba(145,234,188,.02)');
+    fill.addColorStop(1, 'rgba(145,234,188,.18)');
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(156,232,192,.55)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    const [ex, ey] = point(pose.head, R);
+    ctx.setLineDash([4, 5]);
+    ctx.strokeStyle = 'rgba(185,246,200,.72)';
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+    ctx.setLineDash([]);
   }
-  const close=Math.abs(((pose.target-pose.interferer+540)%360)-180)<35;
-  [{z:0,f:listener},...[[pose.target,'#97f2bc','TARGET',true],[pose.interferer,'#ffc686','INTERFERER',!close]].map(([a,c,l,s])=>({z:Math.cos(rad(a)),f:()=>person(a,c,l,s)}))].sort((a,b)=>b.z-a.z).forEach(o=>o.f());
+
+  if (separation > 4 && separation < 356) {
+    const r = R * .47, start = rad(pose.interferer - 90), delta = rad(wrap(pose.target - pose.interferer));
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, start, start + delta, delta < 0);
+    ctx.strokeStyle = 'rgba(242,189,120,.50)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const [mx, my] = point(pose.interferer + wrap(pose.target - pose.interferer) / 2, r + 13);
+    ctx.fillStyle = 'rgba(242,189,120,.90)';
+    ctx.font = '10px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('Δ ' + separation.toFixed(0) + '°', mx, my + 3);
+  }
+
+  function source(a, color, label) {
+    const [x, y] = point(a, R * .92);
+    ctx.beginPath();
+    ctx.arc(x, y, 7, 0, 2 * Math.PI);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x, y, 11, 0, 2 * Math.PI);
+    ctx.strokeStyle = color + '88';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    const close = separation < 28;
+    const [lx, ly] = point(a, R * .92 + (close ? 24 : 18));
+    ctx.fillStyle = color;
+    ctx.font = 'bold 10px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, lx, ly + (close ? (label.endsWith('A') ? -7 : 7) : 3));
+  }
+  source(pose.target, '#8aedbb', 'SOURCE A');
+  source(pose.interferer, '#ffc686', 'SOURCE B');
+
+  // Listener: a top-down head with a nose/heading arrow.
+  const [hx, hy] = point(pose.head, R * .30);
+  ctx.beginPath();
+  ctx.arc(cx, cy, 10, 0, 2 * Math.PI);
+  ctx.fillStyle = '#dce9e4';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(220,233,228,.92)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(hx, hy);
+  ctx.stroke();
+  const heading = Math.atan2(hy - cy, hx - cx);
+  ctx.beginPath();
+  ctx.moveTo(hx, hy);
+  ctx.lineTo(hx - 8 * Math.cos(heading - .5), hy - 8 * Math.sin(heading - .5));
+  ctx.lineTo(hx - 8 * Math.cos(heading + .5), hy - 8 * Math.sin(heading + .5));
+  ctx.closePath();
+  ctx.fillStyle = '#b9f6c8';
+  ctx.fill();
+  ctx.fillStyle = 'rgba(220,233,228,.85)';
+  ctx.font = '10px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('HEAD', cx, cy + 25);
+  ctx.restore();
 }
