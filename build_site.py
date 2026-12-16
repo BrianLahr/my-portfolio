@@ -5,6 +5,8 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 TCC = 'https://bdta.abcd.usp.br/directbitstream/b8545e28-1621-4d46-9c6d-a14f0fc04395/Lahr_Brian_Nicholas_Alves_Rondon.pdf'
 SOBRAC = 'https://www.even3.com.br/anais/xxxi-encontro-da-sociedade-brasileira-de-acustica-sobrac-2026-704195/1543385-augmented-auditory-reality-for-noise-reduction-in-hearing-aids/'
+ZVA40_DL = 'https://github.com/BrianLahr/ZVA40-Controller-releases/releases/latest'
+ZVA40_SRC = 'https://github.com/BrianLahr/ZVA40-Controller/tree/v4-rewrite'
 LINKEDIN = 'https://www.linkedin.com/in/brian-nicholas-alves-rondon-lahr/?locale=en_US'
 
 TEXT = {
@@ -53,6 +55,7 @@ TEXT = {
     ('thesis','BACHELOR’S THESIS · 2026','Microwave fertilizer sensor','Optimized and fabricated a microstrip hairpin resonator to quantify urea and KCl in water. HFSS simulations guided the geometry; vector network analyzer measurements tested the prototype across 6.25–200 ppm. The thesis discusses repeatability and sample-positioning limits.','Read full thesis',TCC,'HFSS|VNA|Experimental sensing'),
     ('pinn','SCIENTIFIC MACHINE LEARNING','Pressure-field estimation with PINNs','Used physics-informed neural networks to estimate pressure fields from experimental velocity data in a single-phase tube-bundle flow. The work led to a peer-reviewed Physics of Fluids article.','Read article','https://doi.org/10.1063/5.0247810','PINNs|Fluid mechanics|Scientific ML'),
     ('software','RESEARCH SOFTWARE','Research data and automation','Built Python and Streamlit workflows for experimental data, cloud storage, spreadsheets and machine-learning tasks during research and development at CSense Tecnologia.','Read about the experience','about.html#experience','Python|Streamlit|Data workflows'),
+    ('zva40','INSTRUMENT SOFTWARE · 2026','ZVA40 Controller','Open-source Windows application that drives a Rohde & Schwarz ZVA40 vector network analyzer in long measurements of a microwave ice sensor. It reads S11 and S21 from the same sweep, speeds up automatically when the resonance moves, logs temperature from an Arduino and replays recorded sessions with animated curves. Ships with an installer and automatic updates.','Download for Windows',ZVA40_DL,'Python|PySide6|VNA automation',[('Source code',ZVA40_SRC)]),
     ('s21','OPEN-SOURCE SOFTWARE','S21 Analyzer','A public code project for analyzing S-parameter measurements, connected to my experimental microwave-sensing work.','View repository','https://github.com/BrianLahr/s21_analyzer','Python|S-parameters|Measurements')
    ]
   },
@@ -131,6 +134,7 @@ TEXT = {
     ('thesis','TCC · 2026','Sensor de micro-ondas para fertilizantes','Otimizei e fabriquei um ressonador hairpin em microfita para quantificar ureia e KCl em água. Simulações no HFSS orientaram a geometria; medições com analisador de redes testaram o protótipo entre 6,25 e 200 ppm. O TCC discute limitações de repetibilidade e posicionamento da amostra.','Leia o TCC completo',TCC,'HFSS|VNA|Sensoriamento experimental'),
     ('pinn','APRENDIZADO DE MÁQUINA CIENTÍFICO','Estimativa de pressão com PINNs','Usei redes neurais informadas por física para estimar campos de pressão a partir de dados experimentais de velocidade em escoamento por um feixe de tubos. O trabalho resultou em artigo na Physics of Fluids.','Leia o artigo','https://doi.org/10.1063/5.0247810','PINNs|Mecânica dos fluidos|ML científico'),
     ('software','SOFTWARE DE PESQUISA','Dados e automação para pesquisa','Desenvolvi fluxos em Python e Streamlit para dados experimentais, armazenamento em nuvem, planilhas e tarefas de aprendizado de máquina durante a atuação na CSense Tecnologia.','Veja a experiência','about.html#experience','Python|Streamlit|Fluxos de dados'),
+    ('zva40','SOFTWARE DE INSTRUMENTAÇÃO · 2026','ZVA40 Controller','Programa de código aberto para Windows que controla o analisador de redes vetorial Rohde & Schwarz ZVA40 em medições longas de um sensor de gelo em micro-ondas. Lê S11 e S21 no mesmo sweep, acelera sozinho quando a ressonância se desloca, registra a temperatura de um Arduino e revê as sessões gravadas com animação das curvas. Tem instalador e atualização automática.','Baixar para Windows',ZVA40_DL,'Python|PySide6|Automação de VNA',[('Código-fonte',ZVA40_SRC)]),
     ('s21','SOFTWARE ABERTO','S21 Analyzer','Projeto público de código para analisar medições de parâmetros S, ligado ao meu trabalho experimental com sensores de micro-ondas.','Veja o repositório','https://github.com/BrianLahr/s21_analyzer','Python|Parâmetros S|Medições')
    ]
   },
@@ -179,9 +183,12 @@ def url(href, lang):
 def link(label, href, lang, cls='text-link'):
     attrs = ' target="_blank" rel="noopener noreferrer"' if href.startswith('http') else ''
     return f'<a class="{cls}" href="{e(url(href,lang))}"{attrs}>{e(label)} <span aria-hidden="true">↗</span></a>'
-def card(meta,title,body,label,href,lang,tags='',id=''):
+def card(meta,title,body,label,href,lang,tags='',id='',extra=()):
     tag_html=''.join(f'<span class="tag">{e(t)}</span>' for t in tags.split('|') if t)
-    return f'<article class="card" id="{e(id)}"><p class="meta">{e(meta)}</p><h3>{e(title)}</h3><p>{e(body)}</p><div class="tags">{tag_html}</div>{link(label,href,lang)}</article>'
+    links=link(label,href,lang)
+    if extra:  # mais de um link (ex.: download + código-fonte)
+        links='<div class="card-links">'+links+''.join(link(l,h,lang) for l,h in extra)+'</div>'
+    return f'<article class="card" id="{e(id)}"><p class="meta">{e(meta)}</p><h3>{e(title)}</h3><p>{e(body)}</p><div class="tags">{tag_html}</div>{links}</article>'
 def row(meta,title,body,label,href,lang):
     return f'<article class="row"><div class="meta">{e(meta)}</div><div><h3>{e(title)}</h3><p>{e(body)}</p>{link(label,href,lang)}</div></article>'
 def section(title,body,content):
@@ -203,7 +210,7 @@ def render(page,lang):
         content+=section(d['demos'],'','<div class="grid three">'+''.join(card('',*item[:2],item[2],item[3],lang) for item in d['items'])+'</div>')
         content+=section(d['earlier'],d['earlier_body'],link(d['earlier_link'],'publications.html',lang,'button secondary'))
     elif page=='projects':
-        content+='<section class="section"><div class="grid">'+''.join(card(x[1],x[2],x[3],x[4],x[5],lang,x[6],x[0]) for x in d['cards'])+'</div></section>'
+        content+='<section class="section"><div class="grid">'+''.join(card(x[1],x[2],x[3],x[4],x[5],lang,x[6],x[0],x[7] if len(x)>7 else ()) for x in d['cards'])+'</div></section>'
     elif page=='publications':
         for kind in ['journal','conference','thesis','media']:
             content+=section(d[kind],'','<div class="list">'+''.join(row(*x[1:],lang) for x in d['items'] if x[0]==kind)+'</div>')
