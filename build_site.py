@@ -6,7 +6,7 @@ ROOT = Path(__file__).parent
 TCC = 'https://bdta.abcd.usp.br/directbitstream/b8545e28-1621-4d46-9c6d-a14f0fc04395/Lahr_Brian_Nicholas_Alves_Rondon.pdf'
 SOBRAC = 'https://www.even3.com.br/anais/xxxi-encontro-da-sociedade-brasileira-de-acustica-sobrac-2026-704195/1543385-augmented-auditory-reality-for-noise-reduction-in-hearing-aids/'
 ZVA40_DL = 'https://github.com/BrianLahr/ZVA40-Controller-releases/releases/latest'
-ZVA40_SRC = 'https://github.com/BrianLahr/ZVA40-Controller/tree/v4-rewrite'
+ZVA40_SRC = 'https://github.com/BrianLahr/ZVA40-Controller'
 LINKEDIN = 'https://www.linkedin.com/in/brian-nicholas-alves-rondon-lahr/?locale=en_US'
 
 TEXT = {
