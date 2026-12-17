@@ -8,6 +8,7 @@ SOBRAC = 'https://www.even3.com.br/anais/xxxi-encontro-da-sociedade-brasileira-d
 ZVA40_DL = 'https://github.com/BrianLahr/ZVA40-Controller-releases/releases/latest'
 ZVA40_SRC = 'https://github.com/BrianLahr/ZVA40-Controller'
 LINKEDIN = 'https://www.linkedin.com/in/brian-nicholas-alves-rondon-lahr/?locale=en_US'
+JAES_AAR_DEMO = 'https://joaocolombari.github.io/jaes-aar/'
 
 TEXT = {
  'en': {
@@ -38,7 +39,7 @@ TEXT = {
    ],
    'demos':'Research demonstrations',
    'items':[
-    ('Directional listening','Compare causal binaural separators and explore the attention pattern, gain and reinforcement delay in a synthetic two-speaker scene. Use headphones.','Open listening demo','jaes-aar/'),
+    ('Directional listening','Compare causal binaural separators and explore the attention pattern, gain and reinforcement delay in a synthetic two-speaker scene. Use headphones.','Open listening demo',JAES_AAR_DEMO),
     ('HeadTrack','A phone controls a binaural scene while a local Python companion runs a causal TCN on a PC. The web page also offers a standalone sensor preview.','Open HeadTrack','headtrack/'),
     ('Tiresias','An open-source hearing-aid development platform at USP that connects research with real-time, hardware-aware experiments.','Read the AES paper','https://aes2.org/publications/elibrary-page/?id=22897')
    ],
@@ -49,7 +50,7 @@ TEXT = {
    'eyebrow':'Projects / research & engineering', 'title':'From models to measurements.',
    'lead':'A selection of public demos, research software and experimental work. Some research code and data are still under active development.',
    'cards':[
-    ('directional','AUDIO RESEARCH · 2026','Directional listening','An interactive listening companion for augmented auditory reality. Compare six causal separators in a fixed scene and inspect predictions and figures from the study. Public examples use synthetic voices and MIT KEMAR responses.','Listening demo','jaes-aar/','Binaural audio|Web Audio|Causal inference'),
+    ('directional','AUDIO RESEARCH · 2026','Directional listening','An interactive listening companion for augmented auditory reality. Compare six causal separators in a fixed scene and inspect predictions and figures from the study. Public examples use synthetic voices and MIT KEMAR responses.','Listening demo',JAES_AAR_DEMO,'Binaural audio|Web Audio|Causal inference'),
     ('headtrack','BINAURAL DSP · 2026','HeadTrack','Use a phone’s orientation to steer a two-speaker binaural scene. A local PC companion runs the trained causal network; the public page can also preview the sensor and manual yaw without that companion.','Open demo','headtrack/','Head tracking|Python|Real-time audio'),
     ('spectra','AUDIO TOOL · 2026','Spectra','A browser-based live vocal instrument with spectrogram, YIN pitch tracking, tuning in cents and harmonic analysis. Audio is processed locally in the browser.','Launch app','spectra/','STFT|YIN|Web Audio'),
     ('thesis','BACHELOR’S THESIS · 2026','Microwave fertilizer sensor','Optimized and fabricated a microstrip hairpin resonator to quantify urea and KCl in water. HFSS simulations guided the geometry; vector network analyzer measurements tested the prototype across 6.25–200 ppm. The thesis discusses repeatability and sample-positioning limits.','Read full thesis',TCC,'HFSS|VNA|Experimental sensing'),
@@ -117,7 +118,7 @@ TEXT = {
    ],
    'demos':'Demonstrações de pesquisa',
    'items':[
-    ('Escuta direcional','Compare separadores binaurais causais e explore padrão de atenção, ganho e atraso de reforço em uma cena sintética com duas pessoas falando. Use fones.','Abrir demonstração','jaes-aar/'),
+    ('Escuta direcional','Compare separadores binaurais causais e explore padrão de atenção, ganho e atraso de reforço em uma cena sintética com duas pessoas falando. Use fones.','Abrir demonstração',JAES_AAR_DEMO),
     ('HeadTrack','O celular controla uma cena binaural enquanto um programa local executa uma TCN causal no PC. A página também oferece uma prévia independente do sensor.','Abrir HeadTrack','headtrack/'),
     ('Tiresias','Plataforma aberta para desenvolvimento de aparelhos auditivos na USP, conectando pesquisa a experimentos em tempo real e com restrições de hardware.','Leia o artigo da AES','https://aes2.org/publications/elibrary-page/?id=22897')
    ],
@@ -128,7 +129,7 @@ TEXT = {
    'eyebrow':'Projetos / pesquisa e engenharia', 'title':'De modelos a medições.',
    'lead':'Uma seleção de demonstrações públicas, software de pesquisa e trabalho experimental. Parte do código e dos dados de pesquisa segue em desenvolvimento.',
    'cards':[
-    ('directional','PESQUISA EM ÁUDIO · 2026','Escuta direcional','Demonstração interativa de realidade auditiva aumentada. Compare seis separadores causais em uma cena fixa e examine previsões e figuras do estudo. Os exemplos públicos usam vozes sintéticas e respostas MIT KEMAR.','Abrir demonstração','jaes-aar/','Áudio binaural|Web Audio|Inferência causal'),
+    ('directional','PESQUISA EM ÁUDIO · 2026','Escuta direcional','Demonstração interativa de realidade auditiva aumentada. Compare seis separadores causais em uma cena fixa e examine previsões e figuras do estudo. Os exemplos públicos usam vozes sintéticas e respostas MIT KEMAR.','Abrir demonstração',JAES_AAR_DEMO,'Áudio binaural|Web Audio|Inferência causal'),
     ('headtrack','DSP BINAURAL · 2026','HeadTrack','Use a orientação do celular para controlar uma cena binaural com duas fontes. Um programa local executa a rede causal no PC; a página pública também permite testar o sensor e o ângulo manualmente.','Abrir demonstração','headtrack/','Rastreamento de orientação|Python|Áudio em tempo real'),
     ('spectra','FERRAMENTA DE ÁUDIO · 2026','Spectra','Instrumento de voz no navegador com espectrograma, detecção de pitch por YIN, afinação em cents e análise harmônica. O áudio é processado localmente.','Abrir aplicativo','spectra/','STFT|YIN|Web Audio'),
     ('thesis','TCC · 2026','Sensor de micro-ondas para fertilizantes','Otimizei e fabriquei um ressonador hairpin em microfita para quantificar ureia e KCl em água. Simulações no HFSS orientaram a geometria; medições com analisador de redes testaram o protótipo entre 6,25 e 200 ppm. O TCC discute limitações de repetibilidade e posicionamento da amostra.','Leia o TCC completo',TCC,'HFSS|VNA|Sensoriamento experimental'),
